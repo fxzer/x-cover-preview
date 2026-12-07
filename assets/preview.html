@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>X 封面多端预览</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --panel: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --safe: #16a34a;
+      --safe-bright: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255,255,255,0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .pill-info {
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #15803d;
+      font-weight: 600;
+    }
+    .pill-info.warn { background: #fef3c7; color: #b45309; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    button, .file-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    button:hover, .file-btn:hover { background: #f1f5f9; }
+    button.active {
+      background: #15803d;
+      color: #fff;
+      border-color: #15803d;
+    }
+    button.primary {
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
+    }
+    button.primary:hover { background: #1e293b; }
+    input[type="file"] { display: none; }
+
+    .title-bar {
+      max-width: 1280px;
+      margin: 16px auto 0;
+      padding: 0 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .title-input {
+      flex: 1 1 360px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+    }
+    .title-input:focus { border-color: #94a3b8; }
+    .gap-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 14px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .gap-control input[type="range"] { width: 110px; cursor: pointer; }
+    .gap-val { color: var(--safe); font-variant-numeric: tabular-nums; min-width: 130px; text-align: right; }
+
+    main {
+      max-width: 1280px;
+      margin: 16px auto 40px;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .tag-muted {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    /* 手机端真机卡片（比例对齐实测：整体约 4:3，上方封面按 ~10.4% 左右裁切，底部 68%~86% 平滑渐变接标题和摘要） */
+    .phone-frame { padding: 0; background: transparent; }
+    .mobile-card {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      background: var(--card-bg, #f2ede6);
+      color: var(--card-fg, #0f172a);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+    .mobile-cover-wrap {
+      position: relative;
+      width: 100%;
+      /* 真实宽=原图 79.2% 宽度，封面图完整高度=宽/(2.5*0.792)=宽/1.98，下方从 76% 高度起被文本区压住，露出高度约占宽度的 43% (≈ 2.32:1) + 渐变区向下融入 */
+      aspect-ratio: 100 / 50.5;
+      overflow: hidden;
+      background: var(--card-bg, #f2ede6);
+    }
+    .mobile-cover-wrap img {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 126.26%; /* 100 / (1 - 2*0.104) = 126.26%，左右各切 10.4% */
+      height: auto;
+      transform: translateX(-50%);
+      display: block;
+    }
+    .mobile-safe {
+      position: absolute;
+      border: 2px solid var(--safe-bright);
+      pointer-events: none;
+      z-index: 3;
+    }
+    .mobile-fade {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      /* 从封面约 58% 开始柔和渐隐，到 88% 彻底融入卡片底色 */
+      background: linear-gradient(
+        to bottom,
+        rgba(var(--card-rgb, 242, 237, 230), 0) 56%,
+        rgba(var(--card-rgb, 242, 237, 230), 0.48) 70%,
+        rgba(var(--card-rgb, 242, 237, 230), 0.90) 84%,
+        rgba(var(--card-rgb, 242, 237, 230), 1) 100%
+      );
+    }
+    .mobile-body {
+      position: relative;
+      z-index: 4;
+      margin-top: -40px;
+      padding: 0 14px 14px;
+    }
+    .x-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--card-muted, #536471);
+      margin-bottom: 4px;
+    }
+    .x-tag svg { width: 13px; height: 13px; fill: currentColor; }
+    .mobile-title {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.32;
+      color: var(--card-fg, #0f172a);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 5px;
+    }
+    .mobile-excerpt {
+      font-size: 13px;
+      line-height: 1.38;
+      color: var(--card-muted, #536471);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* 电脑端 5:2 预览 */
+    .desktop-box {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+    }
+    .desktop-slot {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 5 / 2;
+      background: #ffffff;
+      overflow: hidden;
+    }
+    .desktop-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+    .overlay-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .crop-l, .crop-r {
+      position: absolute; top: 0; bottom: 0; width: 10.4%;
+      background: rgba(239, 68, 68, 0.24);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .crop-l span, .crop-r span {
+      background: rgba(220, 38, 38, 0.9); color: #fff;
+      font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 6px;
+      text-align: center; line-height: 1.3;
+    }
+    .crop-l { left: 0; border-right: 2px dashed rgba(255,255,255,0.85); }
+    .crop-r { right: 0; border-left: 2px dashed rgba(255,255,255,0.85); }
+    .occ-bot {
+      position: absolute; left: 10.4%; right: 10.4%; top: 72%; bottom: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(15, 23, 42, 0.14) 0%,
+        rgba(15, 23, 42, 0.56) 48%,
+        rgba(15, 23, 42, 0.74) 100%
+      );
+      border-top: 1px dashed rgba(255,255,255,0.65);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .occ-bot span {
+      background: rgba(15, 23, 42, 0.85); color: #fff;
+      font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 6px;
+      margin-top: 10px;
+    }
+    .safe-box {
+      position: absolute;
+      border: 3px solid var(--safe-bright);
+    }
+    .safe-pill {
+      position: absolute; left: 0; top: 0;
+      background: var(--safe); color: #fff;
+      font-size: 13px; font-weight: 700;
+      padding: 3px 10px; border-radius: 0 0 6px 0;
+    }
+    .hide-overlay .overlay-layer,
+    .hide-overlay .mobile-safe { display: none; }
+
+    .desktop-meta { padding: 14px 18px; border-top: 1px solid #e2e8f0; }
+    .desktop-title { font-size: 17px; font-weight: 700; }
+
+    .prompt-bar {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 13px;
+    }
+    .prompt-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    details.prompt-detail { margin-top: 10px; font-size: 12px; color: var(--muted); }
+    details.prompt-detail summary { cursor: pointer; font-weight: 600; }
+    pre.prompt-pre {
+      margin: 8px 0 0; padding: 12px; background: #f1f5f9; border-radius: 10px;
+      white-space: pre-wrap; font-family: inherit; color: #1e293b; font-size: 12px;
+    }
+
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; background: #0f172a; color: #fff;
+      padding: 10px 18px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      opacity: 0; transition: opacity 0.2s; pointer-events: none; z-index: 50;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <span>X 封面预览</span>
+        <span id="sizeBadge" class="pill-info">空白画布（5:2）</span>
+      </div>
+      <div class="toolbar">
+        <label class="file-btn">
+          📁 选图
+          <input type="file" id="fileInput" accept="image/*" />
+        </label>
+        <button id="toggleOverlay" class="active">安全区：开</button>
+        <button id="downloadBtn" class="primary">⬇️ 导出标注图</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="title-bar">
+    <input id="titleInput" class="title-input" type="text" placeholder="输入文章标题，实时预览手机端卡片效果..." value="X 长文封面在手机端被切边挡字？看懂这个安全区" />
+    <div class="gap-control">
+      <span>留白间距</span>
+      <input id="gapRange" type="range" min="0" max="100" step="5" value="30" />
+      <span id="gapVal" class="gap-val">30px (1920×665)</span>
+    </div>
+  </div>
+
+  <main id="stage">
+    <!-- 手机端 -->
+    <section class="card">
+      <div class="card-title">
+        <span>📱 手机端（真机卡片）</span>
+        <span class="tag-muted">左右切 ~10% · 底部渐变过渡</span>
+      </div>
+      <div id="phoneFrame" class="phone-frame">
+        <div id="mobileCard" class="mobile-card">
+          <div class="mobile-cover-wrap">
+            <img id="mobileImg" alt="" />
+            <div id="mobileSafe" class="mobile-safe"></div>
+            <div class="mobile-fade"></div>
+          </div>
+          <div class="mobile-body">
+            <div class="x-tag">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 3h-15A1.5 1.5 0 003 4.5v15A1.5 1.5 0 004.5 21h15a1.5 1.5 0 001.5-1.5v-15A1.5 1.5 0 0019.5 3zM17 17H7v-2h10v2zm0-4H7v-2h10v2zm-3-4H7V7h7v2z"/></svg>
+              <span>Article</span>
+            </div>
+            <div id="mobileTitle" class="mobile-title">X 长文封面在手机端被切边挡字？看懂这个安全区</div>
+            <div class="mobile-excerpt">大家好，我是星川 ✨ StarFlow。前几天 X 的 iOS 客户端更新了文章封面展示方式，手机端卡片会按比例裁切左右并叠加底部渐变……</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 电脑端 -->
+    <section class="card">
+      <div class="card-title">
+        <span>💻 电脑端（5:2 原图）</span>
+        <span class="tag-muted">绿框 = 安全区 · 灰红 = 手机切/渐变挡住</span>
+      </div>
+      <div id="desktopBox" class="desktop-box">
+        <div class="desktop-slot">
+          <img id="desktopImg" alt="" />
+          <div class="overlay-layer">
+            <div class="crop-l"><span>会被<br>切掉</span></div>
+            <div class="crop-r"><span>会被<br>切掉</span></div>
+            <div class="occ-bot"><span>底部渐变 &amp; 被标题挡住</span></div>
+            <div id="desktopSafe" class="safe-box"><div class="safe-pill">安全区</div></div>
+          </div>
+        </div>
+        <div class="desktop-meta">
+          <div id="desktopTitle" class="desktop-title">X 长文封面在手机端被切边挡字？看懂这个安全区</div>
+        </div>
+      </div>
+
+      <div class="prompt-bar">
+        <span>直接把<strong>干净原图</strong> + 下方提示词丢给 AI 改图（不带框线更稳、不易残留痕迹）</span>
+        <div class="prompt-actions">
+          <button id="copyZhBtn">📋 复制中文改图词</button>
+          <button id="copyEnBtn">📋 复制英文改图词</button>
+        </div>
+      </div>
+
+      <details class="prompt-detail">
+        <summary>查看改图提示词全文</summary>
+        <pre id="promptZhPre" class="prompt-pre"></pre>
+      </details>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let currentImgObj = null;
+    let isBlankMode = true;
+    let currentFilename = "x-cover-safezone";
+    let showOverlay = true;
+    let gapPx = 30; // 基于 2500×1000 基准画布的留白
+
+    const stage = document.getElementById("stage");
+    const fileInput = document.getElementById("fileInput");
+    const titleInput = document.getElementById("titleInput");
+    const gapRange = document.getElementById("gapRange");
+    const gapVal = document.getElementById("gapVal");
+    const toggleOverlayBtn = document.getElementById("toggleOverlay");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const sizeBadge = document.getElementById("sizeBadge");
+    const mobileCard = document.getElementById("mobileCard");
+    const mobileImg = document.getElementById("mobileImg");
+    const desktopImg = document.getElementById("desktopImg");
+    const mobileSafe = document.getElementById("mobileSafe");
+    const desktopSafe = document.getElementById("desktopSafe");
+    const mobileTitle = document.getElementById("mobileTitle");
+    const desktopTitle = document.getElementById("desktopTitle");
+    const promptZhPre = document.getElementById("promptZhPre");
+    const copyZhBtn = document.getElementById("copyZhBtn");
+    const copyEnBtn = document.getElementById("copyEnBtn");
+    const toast = document.getElementById("toast");
+
+    // 按实测真机截图校准：左右各切约 10.4% (260px)，底部 72% (720px) 以下彻底进入渐变遮挡区
+    function getGeometry(g = gapPx) {
+      const W = 2500, H = 1000;
+      const cropL = 260, cropR = 2240, occY = 720;
+      const topGap = Math.min(25, g);
+      const x0 = cropL + g;
+      const x1 = cropR - g;
+      const y0 = topGap;
+      const y1 = occY - g;
+      const sw = x1 - x0;
+      const sh = y1 - y0;
+
+      // 手机端封面露出容器宽高比=100:50.5，封面完整缩放高度是容器宽度的 1.2626 / 2.5 = 50.505%
+      // 所以图片原始高度刚好约等于 .mobile-cover-wrap 的 100% 高度！（因为 1.2626 / 2.5 = 0.50505！）
+      return {
+        leftPct: (x0 / W) * 100,
+        topPct: (y0 / H) * 100,
+        widthPct: (sw / W) * 100,
+        heightPct: (sh / H) * 100,
+        mobLeftPct: (g / (cropR - cropL)) * 100,
+        mobTopPct: (y0 / H) * 100,
+        mobWidthPct: (sw / (cropR - cropL)) * 100,
+        mobHeightPct: (sh / H) * 100,
+        pxW: sw,
+        pxH: sh,
+        sidePct: Math.round((x0 / W) * 100),
+        topMarginPct: +(y0 / H * 100).toFixed(1),
+        bottomOccPct: Math.round(((H - y1) / H) * 100),
+      };
+    }
+
+    function getDynamicPrompts() {
+      const geo = getGeometry();
+      const topEndPct = Math.round(geo.topPct + geo.heightPct);
+      return {
+        zh: `请保留这张原图的画风、字体风格、配色和视觉元素，按手机端防裁切安全区重新排版一版（5:2 宽屏）。注意保持整体构图饱满大气、视觉元素铺满整张画布，千万不要把整幅画缩成中间一小块或在四周留出空洞死白：
+1. 仅约束所有「文字标题与数字」：让核心文字饱满地占满中间约 ${Math.round(geo.widthPct)}% 宽度、上方 ${geo.topMarginPct}% 到 ${topEndPct}% 高度的安全区（字号依然要大、横向紧凑有力，不要缩得太小导致四周太空）。
+2. 左右两侧各约 ${geo.sidePct}% 边缘区：不要放文字，但要让背景肌理、光影或次要装饰图形自然延展铺满边缘，消除空洞白边。
+3. 画面最下方约 ${geo.bottomOccPct}% 区域（手机端会被渐变和文章标题覆盖）：不要放任何文字、副标题或小字标签，但要把底部的背景色块、山坡/桌面/图形造型或光影纹理向上自然托住主文字下方，保持画面上下连贯不留断层空白。`,
+        en: `Keep the exact art style, typography, colors, and visual elements of this 5:2 cover, and recompose it for mobile safe zones while keeping the artwork BOLD and FULL-BLEED across the entire 5:2 canvas (do NOT shrink the whole design into a tiny centered sticker with awkward empty borders):
+1. Constrain ONLY the text, titles, and numbers: keep them bold and well-proportioned, filling the upper-center safe zone (center ~${Math.round(geo.widthPct)}% width, ${geo.topMarginPct}% to ${topEndPct}% height) without shrinking the typography too small.
+2. Left and right ~${geo.sidePct}% side margins: keep them free of text, but extend background textures, lighting, and secondary decorative elements all the way to the edges so the desktop 5:2 view looks full and balanced.
+3. Bottom ~${geo.bottomOccPct}% area (covered by mobile gradient and title): do NOT place any text, subtitles, or badges here, but seamlessly extend and raise bottom visual shapes, foreground textures, or gradients to anchor under the main title with zero awkward blank gap --ar 5:2`
+      };
+    }
+
+    // 采样封面下半区主色调，真实还原 X iOS 卡片的自适应浅/深底色和文字对比度
+    function updateCardThemeFromImage(img) {
+      try {
+        const c = document.createElement("canvas");
+        c.width = 40; c.height = 16;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(img, 0, 0, 40, 16);
+        const data = ctx.getImageData(4, 10, 32, 5).data; // 采样底部区域平均色
+        let r = 0, g = 0, b = 0, n = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          r += data[i]; g += data[i+1]; b += data[i+2]; n++;
+        }
+        r = Math.round(r / n);
+        g = Math.round(g / n);
+        b = Math.round(b / n);
+        const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        const isDark = luma < 135;
+
+        // 稍微往柔和米灰或深墨色拉一点，更贴近 X 原生卡片观感
+        let cr, cg, cb;
+        if (isDark) {
+          cr = Math.max(14, Math.round(r * 0.45));
+          cg = Math.max(18, Math.round(g * 0.45));
+          cb = Math.max(22, Math.round(b * 0.45));
+          mobileCard.style.setProperty("--card-bg", `rgb(${cr},${cg},${cb})`);
+          mobileCard.style.setProperty("--card-rgb", `${cr},${cg},${cb}`);
+          mobileCard.style.setProperty("--card-fg", "#f7f9f9");
+          mobileCard.style.setProperty("--card-muted", "#9ca3af");
+        } else {
+          cr = Math.min(249, Math.round(r * 0.35 + 244 * 0.65));
+          cg = Math.min(246, Math.round(g * 0.35 + 240 * 0.65));
+          cb = Math.min(242, Math.round(b * 0.35 + 234 * 0.65));
+          mobileCard.style.setProperty("--card-bg", `rgb(${cr},${cg},${cb})`);
+          mobileCard.style.setProperty("--card-rgb", `${cr},${cg},${cb}`);
+          mobileCard.style.setProperty("--card-fg", "#0f1419");
+          mobileCard.style.setProperty("--card-muted", "#536471");
+        }
+      } catch (e) {}
+    }
+
+    function applyDynamicGeometry() {
+      const geo = getGeometry();
+      gapVal.textContent = `${gapPx}px (${geo.pxW}×${geo.pxH})`;
+
+      desktopSafe.style.left = `${geo.leftPct}%`;
+      desktopSafe.style.top = `${geo.topPct}%`;
+      desktopSafe.style.width = `${geo.widthPct}%`;
+      desktopSafe.style.height = `${geo.heightPct}%`;
+
+      mobileSafe.style.left = `${geo.mobLeftPct}%`;
+      mobileSafe.style.top = `${geo.mobTopPct}%`;
+      mobileSafe.style.width = `${geo.mobWidthPct}%`;
+      mobileSafe.style.height = `${geo.mobHeightPct}%`;
+
+      promptZhPre.textContent = getDynamicPrompts().zh;
+
+      if (isBlankMode) {
+        renderDynamicBlankCover();
+      }
+    }
+
+    function renderDynamicBlankCover() {
+      const W = 2500, H = 1000;
+      const c = document.createElement("canvas");
+      c.width = W; c.height = H;
+      const ctx = c.getContext("2d");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "#f1f5f9";
+      ctx.lineWidth = 2;
+      for (let x = 100; x < W; x += 100) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+      }
+      for (let y = 100; y < H; y += 100) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+
+      const geo = getGeometry();
+      const cx = W / 2;
+      const cy = ((geo.topPct + geo.heightPct / 2) / 100) * H;
+      const titleText = (titleInput.value || "标题和重点图案，全放进安全区").trim();
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#0f172a";
+      ctx.font = `700 88px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif`;
+      const displayLine = titleText.length > 20 ? titleText.slice(0, 20) + "…" : titleText;
+      ctx.fillText(displayLine, cx, cy - 44);
+
+      ctx.fillStyle = "#64748b";
+      ctx.font = `500 38px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif`;
+      ctx.fillText(`安全区 ${geo.pxW} × ${geo.pxH} px（拖入你的封面即可替换）`, cx, cy + 58);
+
+      const url = c.toDataURL("image/png");
+      const img = new Image();
+      img.onload = () => {
+        currentImgObj = img;
+        mobileImg.src = url;
+        desktopImg.src = url;
+        updateCardThemeFromImage(img);
+        sizeBadge.textContent = "空白画布（5:2）";
+        sizeBadge.className = "pill-info";
+      };
+      img.src = url;
+    }
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
+    function loadImageSrc(src, filename) {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        isBlankMode = false;
+        currentImgObj = img;
+        currentFilename = filename || "x-cover";
+        mobileImg.src = src;
+        desktopImg.src = src;
+        updateCardThemeFromImage(img);
+
+        const r = img.naturalWidth / img.naturalHeight;
+        const ok52 = Math.abs(r - 2.5) <= 0.03;
+        sizeBadge.textContent = `${img.naturalWidth} × ${img.naturalHeight}` + (ok52 ? "（5:2）" : "（非 5:2，已居中裁切预览）");
+        sizeBadge.className = ok52 ? "pill-info" : "pill-info warn";
+      };
+      img.src = src;
+    }
+
+    function get5x2Crop(img) {
+      const targetRatio = 2.5;
+      const srcRatio = img.naturalWidth / img.naturalHeight;
+      let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+      if (srcRatio > targetRatio + 0.01) {
+        sw = img.naturalHeight * targetRatio;
+        sx = (img.naturalWidth - sw) / 2;
+      } else if (srcRatio < targetRatio - 0.01) {
+        sh = img.naturalWidth / targetRatio;
+        sy = (img.naturalHeight - sh) / 2;
+      }
+      return { sx, sy, sw, sh };
+    }
+
+    function exportAnnotated() {
+      if (!currentImgObj) return;
+      const { sx, sy, sw, sh } = get5x2Crop(currentImgObj);
+      const W = Math.max(2500, Math.round(sw));
+      const H = Math.round(W / 2.5);
+      const c = document.createElement("canvas");
+      c.width = W; c.height = H;
+      const ctx = c.getContext("2d");
+
+      ctx.drawImage(currentImgObj, sx, sy, sw, sh, 0, 0, W, H);
+
+      const geo = getGeometry();
+      const cropL = W * 0.104, cropR = W * 0.896, occY = H * 0.72;
+      const rx = W * (geo.leftPct / 100);
+      const ry = H * (geo.topPct / 100);
+      const rw = W * (geo.widthPct / 100);
+      const rh = H * (geo.heightPct / 100);
+
+      ctx.fillStyle = "rgba(239, 68, 68, 0.28)";
+      ctx.fillRect(0, 0, cropL, H);
+      ctx.fillRect(cropR, 0, W - cropR, H);
+
+      const grad = ctx.createLinearGradient(0, occY, 0, H);
+      grad.addColorStop(0, "rgba(15, 23, 42, 0.16)");
+      grad.addColorStop(0.5, "rgba(15, 23, 42, 0.56)");
+      grad.addColorStop(1, "rgba(15, 23, 42, 0.78)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(cropL, occY, cropR - cropL, H - occY);
+
+      ctx.setLineDash([W * 0.01, W * 0.008]);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+      ctx.lineWidth = Math.max(2, W / 600);
+      ctx.beginPath();
+      ctx.moveTo(cropL, 0); ctx.lineTo(cropL, H);
+      ctx.moveTo(cropR, 0); ctx.lineTo(cropR, H);
+      ctx.stroke();
+
+      ctx.setLineDash([]);
+      ctx.strokeStyle = "#22c55e";
+      ctx.lineWidth = Math.max(5, W / 280);
+      ctx.strokeRect(rx, ry, rw, rh);
+
+      const fz = Math.max(14, Math.round(W * 0.016));
+      ctx.font = `700 ${fz}px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif`;
+
+      const topLabel = `安全区 (${geo.pxW}×${geo.pxH})：文字与数字放框内`;
+      const tw = ctx.measureText(topLabel).width;
+      const padX = fz * 0.75, bh = fz * 1.75;
+      ctx.fillStyle = "#16a34a";
+      ctx.fillRect(rx, ry, tw + padX * 2, bh);
+      ctx.fillStyle = "#ffffff";
+      ctx.textBaseline = "middle";
+      ctx.fillText(topLabel, rx + padX, ry + bh / 2);
+
+      const sfz = Math.max(12, Math.round(W * 0.014));
+      ctx.font = `700 ${sfz}px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif`;
+      ctx.textAlign = "center";
+      [cropL / 2, cropR + (W - cropR) / 2].forEach(cx => {
+        const pw = cropL * 0.8, ph = sfz * 3.2;
+        ctx.fillStyle = "rgba(220, 38, 38, 0.9)";
+        ctx.fillRect(cx - pw / 2, H * 0.5 - ph / 2, pw, ph);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText("会被", cx, H * 0.5 - sfz * 0.7);
+        ctx.fillText("切掉", cx, H * 0.5 + sfz * 0.7);
+      });
+
+      const botLabel = "底部渐变 & 标题遮挡区：手机端会被挡住，不要放字";
+      const btw = ctx.measureText(botLabel).width;
+      const bpad = sfz * 1.2, bbh = sfz * 2.1;
+      ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+      ctx.fillRect(W / 2 - btw / 2 - bpad, H * 0.86 - bbh / 2, btw + bpad * 2, bbh);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(botLabel, W / 2, H * 0.86);
+
+      c.toBlob((blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${currentFilename.replace(/\.[^.]+$/, "")}-safezone.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("已下载动态标注图！");
+      }, "image/png");
+    }
+
+    fileInput.addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = (ev) => loadImageSrc(ev.target.result, f.name);
+      r.readAsDataURL(f);
+    });
+
+    document.body.addEventListener("dragover", (e) => e.preventDefault());
+    document.body.addEventListener("drop", (e) => {
+      e.preventDefault();
+      const f = e.dataTransfer.files?.[0];
+      if (!f || !f.type.startsWith("image/")) return;
+      const r = new FileReader();
+      r.onload = (ev) => loadImageSrc(ev.target.result, f.name);
+      r.readAsDataURL(f);
+    });
+
+    titleInput.addEventListener("input", () => {
+      const v = titleInput.value.trim() || "文章标题";
+      mobileTitle.textContent = v;
+      desktopTitle.textContent = v;
+      if (isBlankMode) renderDynamicBlankCover();
+    });
+
+    gapRange.addEventListener("input", () => {
+      gapPx = Number(gapRange.value);
+      applyDynamicGeometry();
+    });
+
+    toggleOverlayBtn.addEventListener("click", () => {
+      showOverlay = !showOverlay;
+      toggleOverlayBtn.classList.toggle("active", showOverlay);
+      toggleOverlayBtn.textContent = showOverlay ? "安全区：开" : "安全区：关";
+      stage.classList.toggle("hide-overlay", !showOverlay);
+    });
+
+    copyZhBtn.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(getDynamicPrompts().zh);
+      showToast("已复制中文改图提示词");
+    });
+    copyEnBtn.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(getDynamicPrompts().en);
+      showToast("已复制英文改图提示词");
+    });
+
+    downloadBtn.addEventListener("click", exportAnnotated);
+
+    applyDynamicGeometry();
+    if (location.protocol.startsWith("http")) {
+      fetch("/api/init")
+        .then(r => (r.ok ? r.json() : null))
+        .then(data => {
+          if (data?.title) {
+            titleInput.value = data.title;
+            mobileTitle.textContent = data.title;
+            desktopTitle.textContent = data.title;
+          }
+          if (data?.hasImage) {
+            loadImageSrc("/api/image?t=" + Date.now(), data.filename || "cover.png");
+          } else if (isBlankMode) {
+            renderDynamicBlankCover();
+          }
+        })
+        .catch(() => {});
+    }
+  </script>
+</body>
+</html>
