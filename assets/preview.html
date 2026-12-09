@@ -418,7 +418,7 @@
       </div>
 
       <div class="prompt-bar">
-        <span>直接把<strong>干净原图</strong> + 下方提示词丢给 AI 改图（不带框线更稳、不易残留痕迹）</span>
+        <span>直接把<strong>干净原图</strong> + 改图词发给 AI（只收文字进绿框，背景与视觉继续铺满全屏）</span>
         <div class="prompt-actions">
           <button id="copyZhBtn">📋 复制中文改图词</button>
           <button id="copyEnBtn">📋 复制英文改图词</button>
@@ -426,8 +426,11 @@
       </div>
 
       <details class="prompt-detail">
-        <summary>查看改图提示词全文</summary>
+        <summary>查看中 / 英文改图提示词全文</summary>
+        <div style="margin-top:8px;font-weight:600;color:#475569;">中文改图词：</div>
         <pre id="promptZhPre" class="prompt-pre"></pre>
+        <div style="margin-top:10px;font-weight:600;color:#475569;">英文改图词：</div>
+        <pre id="promptEnPre" class="prompt-pre"></pre>
       </details>
     </section>
   </main>
@@ -457,6 +460,7 @@
     const mobileTitle = document.getElementById("mobileTitle");
     const desktopTitle = document.getElementById("desktopTitle");
     const promptZhPre = document.getElementById("promptZhPre");
+    const promptEnPre = document.getElementById("promptEnPre");
     const copyZhBtn = document.getElementById("copyZhBtn");
     const copyEnBtn = document.getElementById("copyEnBtn");
     const toast = document.getElementById("toast");
@@ -503,7 +507,7 @@
         en: `Keep the exact art style, typography, colors, and visual elements of this 5:2 cover, and recompose it for a safer layout while keeping the artwork bold and full-bleed across the entire 5:2 canvas (do NOT shrink the whole design into a tiny centered cluster):
 1. Constrain ONLY the text, titles, and numbers: keep them large, bold, and well-proportioned inside the center ~${Math.round(geo.widthPct)}% width and upper ${geo.topMarginPct}% to ${topEndPct}% height without shrinking the typography too small.
 2. Left and right ~${geo.sidePct}% edges: keep them free of text, while naturally extending the original background or secondary visual elements all the way to the edges.
-3. Bottom ~${geo.bottomOccPct}% area: do NOT place any text, subtitles, or small labels here; simply continue the original background, gradient, or lower portion of the main visual naturally so the top and bottom stay cohesive with no awkward empty gap --ar 5:2`
+3. Bottom ~${geo.bottomOccPct}% area: do NOT place any text, subtitles, or small labels here; simply continue the original background, gradient, or lower portion of the main visual naturally so the top and bottom stay cohesive with no awkward empty gap (keep 5:2 aspect ratio).`
       };
     }
 
@@ -561,7 +565,9 @@
       mobileSafe.style.width = `${geo.mobWidthPct}%`;
       mobileSafe.style.height = `${geo.mobHeightPct}%`;
 
-      promptZhPre.textContent = getDynamicPrompts().zh;
+      const prompts = getDynamicPrompts();
+      promptZhPre.textContent = prompts.zh;
+      promptEnPre.textContent = prompts.en;
 
       if (isBlankMode) {
         renderDynamicBlankCover();
