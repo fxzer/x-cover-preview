@@ -496,14 +496,14 @@
       const geo = getGeometry();
       const topEndPct = Math.round(geo.topPct + geo.heightPct);
       return {
-        zh: `请保留这张原图的画风、字体风格、配色和视觉元素，按手机端防裁切安全区重新排版一版（5:2 宽屏）。注意保持整体构图饱满大气、视觉元素铺满整张画布，千万不要把整幅画缩成中间一小块或在四周留出空洞死白：
-1. 仅约束所有「文字标题与数字」：让核心文字饱满地占满中间约 ${Math.round(geo.widthPct)}% 宽度、上方 ${geo.topMarginPct}% 到 ${topEndPct}% 高度的安全区（字号依然要大、横向紧凑有力，不要缩得太小导致四周太空）。
-2. 左右两侧各约 ${geo.sidePct}% 边缘区：不要放文字，但要让背景肌理、光影或次要装饰图形自然延展铺满边缘，消除空洞白边。
-3. 画面最下方约 ${geo.bottomOccPct}% 区域（手机端会被渐变和文章标题覆盖）：不要放任何文字、副标题或小字标签，但要把底部的背景色块、山坡/桌面/图形造型或光影纹理向上自然托住主文字下方，保持画面上下连贯不留断层空白。`,
-        en: `Keep the exact art style, typography, colors, and visual elements of this 5:2 cover, and recompose it for mobile safe zones while keeping the artwork BOLD and FULL-BLEED across the entire 5:2 canvas (do NOT shrink the whole design into a tiny centered sticker with awkward empty borders):
-1. Constrain ONLY the text, titles, and numbers: keep them bold and well-proportioned, filling the upper-center safe zone (center ~${Math.round(geo.widthPct)}% width, ${geo.topMarginPct}% to ${topEndPct}% height) without shrinking the typography too small.
-2. Left and right ~${geo.sidePct}% side margins: keep them free of text, but extend background textures, lighting, and secondary decorative elements all the way to the edges so the desktop 5:2 view looks full and balanced.
-3. Bottom ~${geo.bottomOccPct}% area (covered by mobile gradient and title): do NOT place any text, subtitles, or badges here, but seamlessly extend and raise bottom visual shapes, foreground textures, or gradients to anchor under the main title with zero awkward blank gap --ar 5:2`
+        zh: `请保留这张原图的画风、字体风格、配色和视觉元素，按防裁切安全区重新排版一版（5:2 宽屏）。保持整体构图舒展饱满、元素自然铺满画布，不要把整幅画缩成中间一小块：
+1. 仅约束所有「文字标题与数字」：让核心文字饱满地放在中间约 ${Math.round(geo.widthPct)}% 宽度、上方 ${geo.topMarginPct}% 到 ${topEndPct}% 高度的区域内（字号依然要大、对比要强，避免文字过小导致四周空荡）。
+2. 左右两侧各约 ${geo.sidePct}% 边缘区：不要放文字，只保留原图风格的背景或次要元素自然延展到边缘。
+3. 画面最下方约 ${geo.bottomOccPct}% 区域：不要放任何文字、副标题或小字标签，只用来自然延续原图的背景、配色或主视觉下半部分，让画面上下衔接连贯，避免出现突兀的断层空白。`,
+        en: `Keep the exact art style, typography, colors, and visual elements of this 5:2 cover, and recompose it for a safer layout while keeping the artwork bold and full-bleed across the entire 5:2 canvas (do NOT shrink the whole design into a tiny centered cluster):
+1. Constrain ONLY the text, titles, and numbers: keep them large, bold, and well-proportioned inside the center ~${Math.round(geo.widthPct)}% width and upper ${geo.topMarginPct}% to ${topEndPct}% height without shrinking the typography too small.
+2. Left and right ~${geo.sidePct}% edges: keep them free of text, while naturally extending the original background or secondary visual elements all the way to the edges.
+3. Bottom ~${geo.bottomOccPct}% area: do NOT place any text, subtitles, or small labels here; simply continue the original background, gradient, or lower portion of the main visual naturally so the top and bottom stay cohesive with no awkward empty gap --ar 5:2`
       };
     }
 
