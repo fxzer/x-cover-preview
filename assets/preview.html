@@ -6,34 +6,35 @@
   <title>X 封面多端预览</title>
   <style>
     :root {
-      --bg: #f8fafc;
-      --panel: #ffffff;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --muted: #64748b;
+      --bg: #ffffff;
+      --subtle: #f4f4f5;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --text: #18181b;
+      --muted: #71717a;
       --safe: #16a34a;
       --safe-bright: #22c55e;
+      --card-radius: 14px;
+      --container: 1072px;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
+      line-height: 1.5;
     }
+
     header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(255,255,255,0.94);
-      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
+      background: var(--bg);
     }
     .header-inner {
-      max-width: 1280px;
+      max-width: var(--container);
       margin: 0 auto;
-      padding: 12px 24px;
+      padding: 16px 32px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -44,18 +45,22 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      font-weight: 700;
-      font-size: 16px;
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: -0.01em;
     }
     .pill-info {
       font-size: 12px;
-      padding: 3px 10px;
+      padding: 2px 9px;
       border-radius: 999px;
-      background: #dcfce7;
-      color: #15803d;
-      font-weight: 600;
+      background: var(--subtle);
+      color: #52525b;
+      font-weight: 500;
     }
-    .pill-info.warn { background: #fef3c7; color: #b45309; }
+    .pill-info.warn {
+      background: #fef3c7;
+      color: #92400e;
+    }
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -64,98 +69,163 @@
     }
     button, .file-btn {
       appearance: none;
+      height: 34px;
       border: 1px solid var(--border);
-      background: #fff;
+      background: var(--bg);
       color: var(--text);
-      padding: 8px 14px;
-      border-radius: 10px;
+      padding: 0 13px;
+      border-radius: 8px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 500;
+      font-family: inherit;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
-    button:hover, .file-btn:hover { background: #f1f5f9; }
-    button.active {
-      background: #15803d;
-      color: #fff;
-      border-color: #15803d;
+    button:hover, .file-btn:hover {
+      background: #fafafa;
+      border-color: var(--border-strong);
+    }
+    #toggleOverlay {
+      color: var(--muted);
+    }
+    #toggleOverlay::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--border-strong);
+      flex-shrink: 0;
+    }
+    #toggleOverlay.active {
+      background: var(--bg);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    #toggleOverlay.active::before {
+      background: var(--safe);
     }
     button.primary {
-      background: #0f172a;
-      color: #fff;
-      border-color: #0f172a;
+      background: var(--text);
+      color: #ffffff;
+      border-color: var(--text);
     }
-    button.primary:hover { background: #1e293b; }
+    button.primary:hover {
+      background: #27272a;
+      border-color: #27272a;
+    }
     input[type="file"] { display: none; }
 
     .title-bar {
-      max-width: 1280px;
-      margin: 16px auto 0;
-      padding: 0 24px;
+      max-width: var(--container);
+      margin: 28px auto 0;
+      padding: 0 32px;
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-    }
-    .title-input {
-      flex: 1 1 360px;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      border-radius: 10px;
-      padding: 9px 14px;
-      font-size: 14px;
-      color: var(--text);
-      outline: none;
-    }
-    .title-input:focus { border-color: #94a3b8; }
-    .gap-control {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 7px 14px;
-      font-size: 13px;
-      color: var(--muted);
-      font-weight: 600;
-    }
-    .gap-control input[type="range"] { width: 110px; cursor: pointer; }
-    .gap-val { color: var(--safe); font-variant-numeric: tabular-nums; min-width: 130px; text-align: right; }
-
-    main {
-      max-width: 1280px;
-      margin: 16px auto 40px;
-      padding: 0 24px;
-      display: grid;
-      grid-template-columns: 390px 1fr;
-      gap: 20px;
-      align-items: start;
-    }
-    @media (max-width: 960px) {
-      main { grid-template-columns: 1fr; }
-    }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-    }
-    .card-title {
-      font-size: 16px;
-      font-weight: 700;
-      margin-bottom: 12px;
-      display: flex;
+      gap: 16px 32px;
       align-items: center;
       justify-content: space-between;
     }
-    .tag-muted {
+    .title-field {
+      flex: 1 1 380px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .field-label {
       font-size: 13px;
+      color: var(--muted);
       font-weight: 500;
+      white-space: nowrap;
+    }
+    .title-input {
+      flex: 1;
+      height: 36px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 0 12px;
+      font-size: 13.5px;
+      font-family: inherit;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .title-input:focus {
+      border-color: var(--text);
+    }
+    .gap-control {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .gap-control input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 112px;
+      height: 6px;
+      background: var(--border);
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+    .gap-control input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--text);
+      border: none;
+      cursor: pointer;
+    }
+    .gap-control input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--text);
+      border: none;
+      cursor: pointer;
+    }
+    .gap-val {
+      color: var(--text);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      min-width: 110px;
+      text-align: right;
+    }
+
+    main {
+      max-width: var(--container);
+      margin: 28px auto 0;
+      padding: 0 32px;
+      display: grid;
+      grid-template-columns: 376px minmax(0, 1fr);
+      gap: 36px;
+      align-items: start;
+    }
+
+    .preview-col {
+      min-width: 0;
+    }
+    .section-head {
+      margin-bottom: 10px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .tag-muted {
+      font-size: 12px;
       color: var(--muted);
     }
 
@@ -163,12 +233,11 @@
     .phone-frame { padding: 0; background: transparent; }
     .mobile-card {
       position: relative;
-      border-radius: 16px;
+      border-radius: var(--card-radius);
       overflow: hidden;
-      border: 1px solid rgba(15, 23, 42, 0.14);
+      border: 1px solid rgba(15, 23, 42, 0.12);
       background: var(--card-bg, #f2ede6);
       color: var(--card-fg, #0f172a);
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
     }
     .mobile-cover-wrap {
       position: relative;
@@ -189,6 +258,7 @@
     }
     .mobile-safe {
       position: absolute;
+      /* 默认直角（与电脑端一致）；上角是否跟随卡片圆角由 JS 按实际间距动态计算 */
       border: 2px solid var(--safe-bright);
       pointer-events: none;
       z-index: 3;
@@ -248,7 +318,7 @@
     .desktop-box {
       border-radius: 14px;
       overflow: hidden;
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--border);
       background: #ffffff;
     }
     .desktop-slot {
@@ -311,36 +381,96 @@
     .hide-overlay .overlay-layer,
     .hide-overlay .mobile-safe { display: none; }
 
-    .desktop-meta { padding: 14px 18px; border-top: 1px solid #e2e8f0; }
-    .desktop-title { font-size: 17px; font-weight: 700; }
+    .desktop-meta {
+      padding: 13px 16px;
+      border-top: 1px solid var(--border);
+    }
+    .desktop-title {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
 
-    .prompt-bar {
-      margin-top: 14px;
+    .prompt-section {
+      max-width: var(--container);
+      margin: 32px auto 48px;
+      padding: 0 32px;
+    }
+    .prompt-inner {
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+    }
+    .prompt-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .prompt-block-head {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 10px 14px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      font-size: 13px;
+      gap: 8px;
+      margin-bottom: 6px;
     }
-    .prompt-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    details.prompt-detail { margin-top: 10px; font-size: 12px; color: var(--muted); }
-    details.prompt-detail summary { cursor: pointer; font-weight: 600; }
+    .prompt-lang {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .prompt-copy {
+      height: 28px;
+      width: 28px;
+      padding: 0;
+      justify-content: center;
+      flex-shrink: 0;
+      border-color: transparent;
+      background: transparent;
+      color: var(--muted);
+    }
+    .prompt-copy svg {
+      width: 15px;
+      height: 15px;
+    }
+    .prompt-copy:hover {
+      background: var(--subtle);
+      border-color: transparent;
+      color: var(--text);
+    }
     pre.prompt-pre {
-      margin: 8px 0 0; padding: 12px; background: #f1f5f9; border-radius: 10px;
-      white-space: pre-wrap; font-family: inherit; color: #1e293b; font-size: 12px;
+      margin: 0;
+      padding: 14px;
+      background: var(--subtle);
+      border-radius: 8px;
+      white-space: pre-wrap;
+      font-family: inherit;
+      color: #27272a;
+      font-size: 12px;
+      line-height: 1.6;
     }
 
     .toast {
-      position: fixed; bottom: 24px; right: 24px; background: #0f172a; color: #fff;
-      padding: 10px 18px; border-radius: 10px; font-size: 13px; font-weight: 600;
-      opacity: 0; transition: opacity 0.2s; pointer-events: none; z-index: 50;
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--text);
+      color: #ffffff;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+      z-index: 50;
     }
     .toast.show { opacity: 1; }
+
+    @media (max-width: 900px) {
+      .header-inner, .title-bar, main, .prompt-section { padding-left: 20px; padding-right: 20px; }
+      main { grid-template-columns: 1fr; gap: 28px; }
+      .preview-col-mobile { max-width: 400px; width: 100%; margin: 0 auto; }
+      .prompt-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -352,30 +482,33 @@
       </div>
       <div class="toolbar">
         <label class="file-btn">
-          📁 选图
+          选图
           <input type="file" id="fileInput" accept="image/*" />
         </label>
         <button id="toggleOverlay" class="active">安全区：开</button>
-        <button id="downloadBtn" class="primary">⬇️ 导出标注图</button>
+        <button id="downloadBtn" class="primary">导出标注图</button>
       </div>
     </div>
   </header>
 
   <div class="title-bar">
-    <input id="titleInput" class="title-input" type="text" placeholder="输入文章标题，实时预览手机端卡片效果..." value="X 长文封面在手机端被切边挡字？看懂这个安全区" />
+    <div class="title-field">
+      <label class="field-label" for="titleInput">文章标题</label>
+      <input id="titleInput" class="title-input" type="text" placeholder="输入文章标题，实时预览手机端卡片效果..." value="X 长文封面在手机端被切边挡字？看懂这个安全区" />
+    </div>
     <div class="gap-control">
-      <span>留白间距</span>
-      <input id="gapRange" type="range" min="0" max="100" step="5" value="30" />
-      <span id="gapVal" class="gap-val">30px (1920×665)</span>
+      <span class="field-label">留白间距</span>
+      <input id="gapRange" type="range" min="0" max="100" step="5" value="0" />
+      <span id="gapVal" class="gap-val">0px (1980×720)</span>
     </div>
   </div>
 
   <main id="stage">
     <!-- 手机端 -->
-    <section class="card">
-      <div class="card-title">
-        <span>📱 手机端（真机卡片）</span>
-        <span class="tag-muted">左右切 ~10% · 底部渐变过渡</span>
+    <section class="preview-col preview-col-mobile">
+      <div class="section-head">
+        <span class="section-title">手机端真机卡片</span>
+        <span class="tag-muted">左右裁切约 10% · 底部渐变过渡</span>
       </div>
       <div id="phoneFrame" class="phone-frame">
         <div id="mobileCard" class="mobile-card">
@@ -390,17 +523,17 @@
               <span>Article</span>
             </div>
             <div id="mobileTitle" class="mobile-title">X 长文封面在手机端被切边挡字？看懂这个安全区</div>
-            <div class="mobile-excerpt">大家好，我是星川 ✨ StarFlow。前几天 X 的 iOS 客户端更新了文章封面展示方式，手机端卡片会按比例裁切左右并叠加底部渐变……</div>
+            <div class="mobile-excerpt">大家好，我是星川 StarFlow。前几天 X 的 iOS 客户端更新了文章封面展示方式，手机端卡片会按比例裁切左右并叠加底部渐变……</div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- 电脑端 -->
-    <section class="card">
-      <div class="card-title">
-        <span>💻 电脑端（5:2 原图）</span>
-        <span class="tag-muted">绿框 = 安全区 · 灰红 = 手机切/渐变挡住</span>
+    <section class="preview-col">
+      <div class="section-head">
+        <span class="section-title">电脑端 5:2 原图</span>
+        <span class="tag-muted">绿框为安全区 · 红灰区在手机端裁切或遮挡</span>
       </div>
       <div id="desktopBox" class="desktop-box">
         <div class="desktop-slot">
@@ -416,24 +549,33 @@
           <div id="desktopTitle" class="desktop-title">X 长文封面在手机端被切边挡字？看懂这个安全区</div>
         </div>
       </div>
-
-      <div class="prompt-bar">
-        <span>直接把<strong>干净原图</strong> + 改图词发给 AI（只收文字进绿框，背景与视觉继续铺满全屏）</span>
-        <div class="prompt-actions">
-          <button id="copyZhBtn">📋 复制中文改图词</button>
-          <button id="copyEnBtn">📋 复制英文改图词</button>
-        </div>
-      </div>
-
-      <details class="prompt-detail">
-        <summary>查看中 / 英文改图提示词全文</summary>
-        <div style="margin-top:8px;font-weight:600;color:#475569;">中文改图词：</div>
-        <pre id="promptZhPre" class="prompt-pre"></pre>
-        <div style="margin-top:10px;font-weight:600;color:#475569;">英文改图词：</div>
-        <pre id="promptEnPre" class="prompt-pre"></pre>
-      </details>
     </section>
   </main>
+
+  <section class="prompt-section">
+    <div class="prompt-inner">
+      <div class="prompt-grid">
+        <div>
+          <div class="prompt-block-head">
+            <span class="prompt-lang">中文改图词</span>
+            <button class="prompt-copy" data-lang="zh" type="button" title="复制中文改图词" aria-label="复制中文改图词">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></svg>
+            </button>
+          </div>
+          <pre id="promptZhPre" class="prompt-pre"></pre>
+        </div>
+        <div>
+          <div class="prompt-block-head">
+            <span class="prompt-lang">英文改图词</span>
+            <button class="prompt-copy" data-lang="en" type="button" title="复制英文改图词" aria-label="复制英文改图词">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></svg>
+            </button>
+          </div>
+          <pre id="promptEnPre" class="prompt-pre"></pre>
+        </div>
+      </div>
+  </div>
+</section>
 
   <div id="toast" class="toast"></div>
 
@@ -442,7 +584,7 @@
     let isBlankMode = true;
     let currentFilename = "x-cover-safezone";
     let showOverlay = true;
-    let gapPx = 30; // 基于 2500×1000 基准画布的留白
+    let gapPx = 0; // 基于 2500×1000 基准画布的留白
 
     const stage = document.getElementById("stage");
     const fileInput = document.getElementById("fileInput");
@@ -461,8 +603,6 @@
     const desktopTitle = document.getElementById("desktopTitle");
     const promptZhPre = document.getElementById("promptZhPre");
     const promptEnPre = document.getElementById("promptEnPre");
-    const copyZhBtn = document.getElementById("copyZhBtn");
-    const copyEnBtn = document.getElementById("copyEnBtn");
     const toast = document.getElementById("toast");
 
     // 按实测真机截图校准：左右各切约 10.4% (260px)，底部 72% (720px) 以下彻底进入渐变遮挡区
@@ -551,6 +691,19 @@
       } catch (e) {}
     }
 
+    // 手机卡是 overflow:hidden + 圆角，绿框上角太贴边时会被圆角切掉。
+    // 仅当上角真落到圆角弧内才让上角跟随卡片弧线，其余情况（含下角）永远直角，与电脑端一致。
+    function syncMobileSafeRadius() {
+      const radius = parseFloat(getComputedStyle(mobileCard).getPropertyValue("--card-radius")) || 14;
+      const cardRect = mobileCard.getBoundingClientRect();
+      const safeRect = mobileSafe.getBoundingClientRect();
+      if (!safeRect.width || !cardRect.width) return;
+      const insetX = safeRect.left - cardRect.left;
+      const insetY = safeRect.top - cardRect.top;
+      const r = Math.max(0, radius - Math.max(insetX, insetY));
+      mobileSafe.style.borderRadius = r > 0.5 ? `${r.toFixed(1)}px ${r.toFixed(1)}px 0 0` : "0";
+    }
+
     function applyDynamicGeometry() {
       const geo = getGeometry();
       gapVal.textContent = `${gapPx}px (${geo.pxW}×${geo.pxH})`;
@@ -564,6 +717,7 @@
       mobileSafe.style.top = `${geo.mobTopPct}%`;
       mobileSafe.style.width = `${geo.mobWidthPct}%`;
       mobileSafe.style.height = `${geo.mobHeightPct}%`;
+      syncMobileSafeRadius();
 
       const prompts = getDynamicPrompts();
       promptZhPre.textContent = prompts.zh;
@@ -781,15 +935,15 @@
       toggleOverlayBtn.classList.toggle("active", showOverlay);
       toggleOverlayBtn.textContent = showOverlay ? "安全区：开" : "安全区：关";
       stage.classList.toggle("hide-overlay", !showOverlay);
+      if (showOverlay) syncMobileSafeRadius();
     });
 
-    copyZhBtn.addEventListener("click", async () => {
-      await navigator.clipboard.writeText(getDynamicPrompts().zh);
-      showToast("已复制中文改图提示词");
-    });
-    copyEnBtn.addEventListener("click", async () => {
-      await navigator.clipboard.writeText(getDynamicPrompts().en);
-      showToast("已复制英文改图提示词");
+    document.querySelectorAll(".prompt-copy").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const lang = btn.dataset.lang;
+        await navigator.clipboard.writeText(getDynamicPrompts()[lang]);
+        showToast(lang === "zh" ? "已复制中文改图提示词" : "已复制英文改图提示词");
+      });
     });
 
     downloadBtn.addEventListener("click", exportAnnotated);
