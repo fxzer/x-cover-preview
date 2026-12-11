@@ -15,7 +15,7 @@
       --safe: #16a34a;
       --safe-bright: #22c55e;
       --card-radius: 14px;
-      --container: 1072px;
+      --container: 1180px;
     }
     * { box-sizing: border-box; }
     body {
@@ -167,6 +167,7 @@
       -webkit-appearance: none;
       appearance: none;
       width: 112px;
+      flex: 0 0 112px;
       height: 6px;
       background: var(--border);
       border-radius: 999px;
@@ -195,7 +196,8 @@
       color: var(--text);
       font-weight: 500;
       font-variant-numeric: tabular-nums;
-      min-width: 110px;
+      min-width: 132px;
+      white-space: nowrap;
       text-align: right;
     }
 
@@ -204,7 +206,7 @@
       margin: 28px auto 0;
       padding: 0 32px;
       display: grid;
-      grid-template-columns: 376px minmax(0, 1fr);
+      grid-template-columns: 420px minmax(0, 1fr);
       gap: 36px;
       align-items: start;
     }
@@ -468,7 +470,7 @@
     @media (max-width: 900px) {
       .header-inner, .title-bar, main, .prompt-section { padding-left: 20px; padding-right: 20px; }
       main { grid-template-columns: 1fr; gap: 28px; }
-      .preview-col-mobile { max-width: 400px; width: 100%; margin: 0 auto; }
+      .preview-col-mobile { max-width: 440px; width: 100%; margin: 0 auto; }
       .prompt-grid { grid-template-columns: 1fr; }
     }
   </style>
@@ -753,13 +755,13 @@
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillStyle = "#0f172a";
-      ctx.font = `700 88px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif`;
-      const displayLine = titleText.length > 20 ? titleText.slice(0, 20) + "…" : titleText;
-      ctx.fillText(displayLine, cx, cy - 44);
+      ctx.font = `700 108px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif`;
+      const displayLine = titleText.length > 16 ? titleText.slice(0, 16) + "…" : titleText;
+      ctx.fillText(displayLine, cx, cy - 54);
 
       ctx.fillStyle = "#64748b";
-      ctx.font = `500 38px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif`;
-      ctx.fillText(`安全区 ${geo.pxW} × ${geo.pxH} px（拖入你的封面即可替换）`, cx, cy + 58);
+      ctx.font = `500 58px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif`;
+      ctx.fillText(`安全区 ${geo.pxW} × ${geo.pxH} px（拖入你的封面即可替换）`, cx, cy + 62);
 
       const url = c.toDataURL("image/png");
       const img = new Image();
