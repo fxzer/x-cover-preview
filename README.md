@@ -36,13 +36,14 @@ X 长文后台上传封面强制使用 **`5:2` 横幅比例**（如 `2500 × 100
 适用于 Claude Code、Antigravity、Cursor 等支持 `SKILL.md` 的 AI 编程助手：
 
 ```bash
-git clone https://github.com/fxzer/x-cover-preview.git ~/.agents/skills/x-cover-preview
+git clone https://github.com/fxzer/x-cover-preview.git <skills-dir>/x-cover-preview
+# 示例：全局安装到 ~/.agents/skills/x-cover-preview，或项目级 .agents/skills/x-cover-preview
 ```
 
 安装后在对话中直接说「预览封面」或「检查封面安全区」即可自动调用：
 
 ```bash
-python3 ~/.agents/skills/x-cover-preview/scripts/preview.py "/path/to/cover.png" --title "你的文章标题"
+python3 <skills-dir>/x-cover-preview/scripts/preview.py "/path/to/cover.png" --title "你的文章标题"
 ```
 
 不传图片路径也可直接启动空白画布：`python3 scripts/preview.py`，支持 `--port <端口>` 与 `--no-open`。
